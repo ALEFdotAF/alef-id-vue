@@ -1,0 +1,228 @@
+.alef-login {
+  --alef-green: #4ca36c;
+  --alef-green-dark: #3d8a59;
+  --alef-gold: #e3ab41;
+  --alef-ink: #17142b;
+  --alef-border: #cbc6d9;
+  --alef-muted: #5b5670;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.alef-login__button {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--alef-border);
+  border-radius: 0.75rem;
+  color: var(--alef-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  gap: 0.625rem;
+  justify-content: center;
+  line-height: 1.25;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.75rem 1.125rem;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.alef-login__button:hover:not(:disabled) {
+  background: #f4fbf6;
+  border-color: var(--alef-green);
+}
+
+.alef-login__button:focus-visible {
+  outline: 3px solid var(--alef-gold);
+  outline-offset: 3px;
+}
+
+.alef-login__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.alef-login--dark .alef-login__button {
+  background: var(--alef-ink);
+  border-color: var(--alef-ink);
+  color: #ffffff;
+}
+
+.alef-login--dark .alef-login__button:hover:not(:disabled) {
+  background: #272246;
+  border-color: var(--alef-green);
+}
+
+.alef-login__mark {
+  flex: 0 0 auto;
+}
+
+.alef-login__profile {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--alef-border);
+  border-radius: 1rem;
+  color: var(--alef-ink);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.75rem 0.875rem;
+}
+
+.alef-login--dark .alef-login__profile {
+  background: var(--alef-ink);
+  border-color: #2a2547;
+  color: #ffffff;
+}
+
+.alef-login__identity {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.alef-login__avatar {
+  align-items: center;
+  background: #eaf5ef;
+  border-radius: 999px;
+  color: var(--alef-green-dark);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+  height: 40px;
+  justify-content: center;
+  object-fit: cover;
+  overflow: hidden;
+  width: 40px;
+}
+
+.alef-login--dark .alef-login__avatar {
+  background: #244437;
+  color: #ffffff;
+}
+
+.alef-login__details {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.alef-login__name-row {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.alef-login__name {
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alef-login__badge {
+  align-items: center;
+  color: var(--alef-green);
+  display: inline-flex;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  gap: 0.1875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.alef-login__badge .alef-login__mark {
+  height: 14px;
+  width: 14px;
+}
+
+.alef-login__meta {
+  color: var(--alef-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.alef-login--dark .alef-login__meta {
+  color: #c9c4dd;
+}
+
+.alef-login__actions {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alef-login__continue,
+.alef-login__logout {
+  align-items: center;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  justify-content: center;
+  line-height: 1.25;
+  min-height: 36px;
+  padding: 0.5rem 0.875rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.alef-login__continue {
+  background: var(--alef-green);
+  border: 1px solid var(--alef-green);
+  color: #ffffff;
+}
+
+.alef-login__continue:hover {
+  background: var(--alef-green-dark);
+  border-color: var(--alef-green-dark);
+}
+
+.alef-login__logout {
+  background: transparent;
+  border: 1px solid var(--alef-border);
+  color: var(--alef-muted);
+}
+
+.alef-login--dark .alef-login__logout {
+  border-color: #3a355c;
+  color: #c9c4dd;
+}
+
+.alef-login__logout:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.alef-login__continue:focus-visible,
+.alef-login__logout:focus-visible {
+  outline: 3px solid var(--alef-gold);
+  outline-offset: 2px;
+}
+
+.alef-login__error {
+  color: #b91c1c;
+  font-size: 0.875rem;
+  margin: 0;
+  max-width: 32rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alef-login__button,
+  .alef-login__continue,
+  .alef-login__logout {
+    transition: none;
+  }
+}

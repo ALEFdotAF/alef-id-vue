@@ -1,0 +1,75 @@
+{
+  "name": "@alef/vue-id",
+  "version": "0.1.0",
+  "description": "Official Vue 3 SDK for ALEF ID OAuth 2.0 and OpenID Connect public clients",
+  "keywords": [
+    "alef",
+    "vue",
+    "oauth2",
+    "openid-connect",
+    "oidc",
+    "typescript"
+  ],
+  "author": "ALEF",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "dist",
+    "style.css",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./style.css"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@alef/id-js": "^0.1.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "4.1.12",
+    "@vue/test-utils": "2.4.6",
+    "jsdom": "^27.2.0",
+    "typescript": "~5.9.3",
+    "vitest": "4.1.12",
+    "vue": "^3.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "overrides": {
+    "glob": "^14.0.2",
+    "minimatch": "^11.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ALEFdotAF/alef-id-vue.git"
+  },
+  "homepage": "https://docs.alef.af",
+  "bugs": {
+    "url": "https://github.com/ALEFdotAF/alef-id-vue/issues"
+  }
+}

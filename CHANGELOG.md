@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@alef/vue-id` are documented here. This project follows Semantic Versioning.
+All notable changes to `@alefdotaf/vue-id` are documented here. This project follows Semantic Versioning.
 
 ## Unreleased
 
@@ -19,7 +19,7 @@ All notable changes to `@alef/vue-id` are documented here. This project follows 
 
 - Independently installable ESM Vue 3 package with complete strict TypeScript declarations and source maps.
 - `createALEF()` application plugin, `useALEF()` composable, injection key, and `$alef` component property typing.
-- Readonly user, authentication, loading, initialization, and error state backed by `@alef/id-js` without reactive token storage.
+- Readonly user, authentication, loading, initialization, and error state backed by `@alefdotaf/id-js` without reactive token storage.
 - Login, single-use OAuth callback handling, UserInfo loading, explicit refresh, and logout with local-state cleanup on revocation failure.
 - Accessible branded `Login` / `ALEFLogin` component with pending and error announcements, keyboard focus styling, and reduced-motion support.
 - Vue Router-compatible `createALEFRouteGuard()` and `getALEFLoginRedirect()` helpers without a mandatory router dependency.

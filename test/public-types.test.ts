@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from 'vitest'
 import type { Ref, ShallowRef } from 'vue'
-import type { AlefProfile } from '@alef/id-js'
+import type { AlefProfile } from '@alefdotaf/id-js'
 import { createALEF, Login } from '../src/index.js'
 import type { ALEFContext, ALEFPublicClientOptions } from '../src/index.js'
 import { createClient } from './helpers.js'

@@ -6,7 +6,7 @@ import type {
   PublicAlefIdConfig,
   RequestOptions,
   TokenSet,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import type { Ref, ShallowRef } from 'vue'
 
 export type ALEFPublicClientOptions = PublicAlefIdConfig

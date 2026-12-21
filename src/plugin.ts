@@ -1,4 +1,4 @@
-import { AlefIdClient } from '@alef/id-js'
+import { AlefIdClient } from '@alefdotaf/id-js'
 import type {
   AlefProfile,
   CallbackResult,
@@ -6,7 +6,7 @@ import type {
   LogoutOptions,
   RequestOptions,
   TokenSet,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import {
   inject,
   readonly,
@@ -26,7 +26,7 @@ export interface ALEFPlugin extends ALEFContext {
   install(app: App): void
 }
 
-export const ALEFInjectionKey: InjectionKey<ALEFContext> = Symbol('@alef/vue-id')
+export const ALEFInjectionKey: InjectionKey<ALEFContext> = Symbol('@alefdotaf/vue-id')
 
 function normalizeError(value: unknown): Error {
   return value instanceof Error

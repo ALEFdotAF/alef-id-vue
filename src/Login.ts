@@ -1,4 +1,4 @@
-import type { AlefProfile, LoginOptions } from '@alef/id-js'
+import type { AlefProfile, LoginOptions } from '@alefdotaf/id-js'
 import {
   computed,
   defineComponent,

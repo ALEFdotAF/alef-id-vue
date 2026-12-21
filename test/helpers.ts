@@ -2,7 +2,7 @@ import type {
   AlefProfile,
   CallbackResult,
   TokenSet,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import { vi } from 'vitest'
 import type { ALEFClient } from '../src/index.js'
 

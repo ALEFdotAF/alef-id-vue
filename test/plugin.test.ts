@@ -1,4 +1,4 @@
-import { AlefIdError } from '@alef/id-js'
+import { AlefIdError } from '@alefdotaf/id-js'
 import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'

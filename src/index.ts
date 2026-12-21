@@ -26,4 +26,4 @@ export type {
   PublicAlefIdConfig,
   RequestOptions,
   TokenSet,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'

@@ -1,6 +1,6 @@
-# ALEF ID Vue SDK — `@alef/vue-id` (0.1.0)
+# ALEF ID Vue SDK — `@alefdotaf/vue-id` (0.1.0)
 
-**Package:** `@alef/vue-id` · **Version:** `0.1.0` · **Runtime:** Vue 3.5+; Node.js 20.19+ for tooling · **License:** MIT
+**Package:** `@alefdotaf/vue-id` · **Version:** `0.1.0` · **Runtime:** Vue 3.5+; Node.js 20.19+ for tooling · **License:** MIT
 
 > **Status:** Local source and unit-test deliverable. Live ALEF ID interoperability, OIDC certification, and public package-registry publication are not claimed; see the verification and live-integration sections below.
 
@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Package | `@alef/vue-id` |
+| Package | `@alefdotaf/vue-id` |
 | Version | `0.1.0` |
 | Runtime | Vue 3.5+; Node.js 20.19+ for tooling |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
@@ -36,12 +36,12 @@
 From npm, after the ALEF packages are published:
 
 ```sh
-npm install @alef/vue-id@0.1.0 @alef/id-js@^0.1.0 vue@^3.5.0
+npm install @alefdotaf/vue-id@0.1.0 @alefdotaf/id-js@^0.1.0 vue@^3.5.0
 ```
 
-Vue is a peer dependency. `@alef/id-js` is a runtime dependency and supplies PKCE, callback validation, ID-token verification, token storage, UserInfo, refresh, revocation, and logout.
+Vue is a peer dependency. `@alefdotaf/id-js` is a runtime dependency and supplies PKCE, callback validation, ID-token verification, token storage, UserInfo, refresh, revocation, and logout.
 
-For a source checkout where `@alef/id-js` is not yet published, pack both packages and install both tarballs together in the consumer:
+For a source checkout where `@alefdotaf/id-js` is not yet published, pack both packages and install both tarballs together in the consumer:
 
 ```sh
 npm install vue@^3.5.0 /absolute/path/alef-id-js-0.1.0.tgz /absolute/path/alef-vue-id-0.1.0.tgz
@@ -56,8 +56,8 @@ Register the exact callback URL with ALEF ID before starting a login. Import the
 ```ts
 // main.ts
 import { createApp } from 'vue'
-import { createALEF } from '@alef/vue-id'
-import '@alef/vue-id/style.css'
+import { createALEF } from '@alefdotaf/vue-id'
+import '@alefdotaf/vue-id/style.css'
 import App from './App.vue'
 
 const alef = createALEF({
@@ -77,8 +77,8 @@ Installation begins one idempotent `initialize()` call. It restores authenticati
 To use an existing core client or disable automatic UserInfo loading:
 
 ```ts
-import { AlefIdClient } from '@alef/id-js'
-import { createALEF } from '@alef/vue-id'
+import { AlefIdClient } from '@alefdotaf/id-js'
+import { createALEF } from '@alefdotaf/vue-id'
 
 const client = new AlefIdClient({
   issuer: 'https://id.api.alef.af',
@@ -93,7 +93,7 @@ const alef = createALEF({ client, autoFetchProfile: false })
 
 ```vue
 <script setup lang="ts">
-import { Login } from '@alef/vue-id'
+import { Login } from '@alefdotaf/vue-id'
 
 function onLoginError(error: Error) {
   // Show a safe application message; do not log callback codes or tokens.
@@ -162,7 +162,7 @@ The updated stylesheet includes the new brand tokens, profile card, avatar, cont
 Handle the exact registered callback route once:
 
 ```ts
-import { useALEF } from '@alef/vue-id'
+import { useALEF } from '@alefdotaf/vue-id'
 
 const { handleCallback, user, isAuthenticated, isLoading, error } = useALEF()
 
@@ -173,7 +173,7 @@ if (result.returnTo === '/dashboard') {
 }
 ```
 
-`handleCallback()` delegates state, single-use transaction, redirect, PKCE, token, and ID-token checks to `@alef/id-js`. It marks the session authenticated after callback validation and then loads UserInfo by default. If UserInfo fails, verified token authentication remains true, the error is exposed, and the application can retry `fetchProfile()`.
+`handleCallback()` delegates state, single-use transaction, redirect, PKCE, token, and ID-token checks to `@alefdotaf/id-js`. It marks the session authenticated after callback validation and then loads UserInfo by default. If UserInfo fails, verified token authentication remains true, the error is exposed, and the application can retry `fetchProfile()`.
 
 Available state and operations from `useALEF()` or the object returned by `createALEF()`:
 
@@ -200,7 +200,7 @@ The guard has no runtime dependency on `vue-router`; its parameter and return sh
 
 ```ts
 import { createRouter, createWebHistory } from 'vue-router'
-import { createALEFRouteGuard } from '@alef/vue-id'
+import { createALEFRouteGuard } from '@alefdotaf/vue-id'
 
 const requireALEF = createALEFRouteGuard(alef)
 const router = createRouter({ history: createWebHistory(), routes })
@@ -239,12 +239,12 @@ Local Vue state is cleared even if remote revocation fails; the rejection remain
 For a published release:
 
 ```sh
-npm install @alef/vue-id@latest @alef/id-js@latest
+npm install @alefdotaf/vue-id@latest @alefdotaf/id-js@latest
 ```
 
 Review both packages' changelogs before upgrading, run application callback/logout tests, and keep Vue within the declared peer range. The initial `0.1.0` release has no earlier migration steps. Do not downgrade the core package below the range required by the installed Vue SDK.
 
-For a local source upgrade, rebuild and repack `@alef/id-js` and `@alef/vue-id`, remove the old consumer installation, and clean-install both new tarballs together.
+For a local source upgrade, rebuild and repack `@alefdotaf/id-js` and `@alefdotaf/vue-id`, remove the old consumer installation, and clean-install both new tarballs together.
 
 ## Development and verification
 

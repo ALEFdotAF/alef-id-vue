@@ -1,6 +1,6 @@
-# ALEF ID Vue SDK — `@alefdotaf/vue-id` (0.1.0)
+# ALEF ID Vue SDK — `@alefdotaf/vue-id` (0.1.1)
 
-**Package:** `@alefdotaf/vue-id` · **Version:** `0.1.0` · **Runtime:** Vue 3.5+; Node.js 20.19+ for tooling · **License:** MIT
+**Package:** `@alefdotaf/vue-id` · **Version:** `0.1.1` · **Runtime:** Vue 3.5+; Node.js 20.19+ for tooling · **License:** MIT
 
 > **Status:** Local source and unit-test deliverable. Live ALEF ID interoperability, OIDC certification, and public package-registry publication are not claimed; see the verification and live-integration sections below.
 
@@ -9,7 +9,7 @@
 | Field | Value |
 | --- | --- |
 | Package | `@alefdotaf/vue-id` |
-| Version | `0.1.0` |
+| Version | `0.1.1` |
 | Runtime | Vue 3.5+; Node.js 20.19+ for tooling |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
 | Repository | `https://github.com/ALEFdotAF/alef-id-vue` |
@@ -37,7 +37,7 @@
 From npm, after the ALEF packages are published:
 
 ```sh
-npm install @alefdotaf/vue-id@0.1.0 @alefdotaf/id-js@^0.1.0 vue@^3.5.0
+npm install @alefdotaf/vue-id@0.1.1 @alefdotaf/id-js@^0.1.1 vue@^3.5.0
 ```
 
 Vue is a peer dependency. `@alefdotaf/id-js` is a runtime dependency and supplies PKCE, callback validation, ID-token verification, token storage, UserInfo, refresh, revocation, and logout.

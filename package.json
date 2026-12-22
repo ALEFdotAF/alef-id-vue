@@ -1,6 +1,6 @@
 {
   "name": "@alefdotaf/vue-id",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official Vue 3 SDK for ALEF ID OAuth 2.0 and OpenID Connect public clients",
   "keywords": [
     "alef",
@@ -43,7 +43,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@alefdotaf/id-js": "^0.1.0"
+    "@alefdotaf/id-js": "^0.1.1"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

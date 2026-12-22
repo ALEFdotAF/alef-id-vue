@@ -2,7 +2,7 @@
 
 All notable changes to `@alefdotaf/vue-id` are documented here. This project follows Semantic Versioning.
 
-## Unreleased
+## 0.1.1 - 2026-12-22
 
 ### Added
 

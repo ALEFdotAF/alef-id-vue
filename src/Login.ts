@@ -7,6 +7,16 @@ import {
   useId,
   type PropType,
 } from 'vue'
+import {
+  ALEF_LOCALE_NATIVE_NAMES,
+  ALEF_LOCALES,
+  alefMessages,
+  formatALEFMessage,
+  localeDirection,
+  resolveALEFLocale,
+  type ALEFLocale,
+} from './locale.js'
+import { isSafeApplicationPath } from './paths.js'
 import { useALEF } from './plugin.js'
 
 function BrandMark() {
@@ -32,8 +42,8 @@ function BrandMark() {
   ])
 }
 
-function displayName(profile: AlefProfile | null): string {
-  if (profile === null) return 'ALEF ID user'
+function displayName(profile: AlefProfile | null, fallback: string): string {
+  if (profile === null) return fallback
   return profile.name?.trim() || profile.preferred_username?.trim() || profile.email?.trim() || profile.sub
 }
 
@@ -59,11 +69,13 @@ export const Login = defineComponent({
   name: 'ALEFLogin',
   inheritAttrs: false,
   props: {
-    label: { type: String, default: 'Continue with ALEF ID' },
-    loadingLabel: { type: String, default: 'Redirecting to ALEF ID…' },
+    label: String,
+    loadingLabel: String,
     continueLabel: String,
     theme: { type: String as PropType<'light' | 'dark'>, default: 'light' },
     showLogout: { type: Boolean, default: false },
+    showLocaleSwitcher: { type: Boolean, default: true },
+    locale: String as PropType<ALEFLocale | string>,
     returnTo: String,
     loginHint: String,
     prompt: String as PropType<LoginOptions['prompt']>,
@@ -73,6 +85,7 @@ export const Login = defineComponent({
     error: (error: Error) => error instanceof Error,
     continue: (profile: AlefProfile | null) => profile === null || typeof profile === 'object',
     logout: () => true,
+    localeChange: (locale: ALEFLocale) => typeof locale === 'string',
   },
   setup(props, { attrs, emit }) {
     const alef = useALEF()
@@ -80,11 +93,22 @@ export const Login = defineComponent({
     const loggingOut = ref(false)
     const busy = computed(() => submitting.value || alef.isLoading.value)
     const errorId = `alef-login-error-${useId()}`
-    const name = computed(() => displayName(alef.user.value))
+    const localeId = `alef-login-locale-${useId()}`
+    const locale = computed(() => (
+      props.locale === undefined ? alef.locale.value : resolveALEFLocale(props.locale)
+    ))
+    const messages = computed(() => alefMessages(locale.value))
+    const dir = computed(() => localeDirection(locale.value))
+    const name = computed(() => displayName(alef.user.value, messages.value.defaultUser))
     const secondary = computed(() => secondaryName(alef.user.value, name.value))
 
     async function onClick(): Promise<void> {
       if (busy.value || props.disabled) return
+      if (props.returnTo !== undefined && !isSafeApplicationPath(props.returnTo, { allowQueryAndHash: true })) {
+        const error = new TypeError('returnTo must be an absolute application path.')
+        emit('error', error)
+        return
+      }
       submitting.value = true
       try {
         await alef.login({
@@ -112,14 +136,50 @@ export const Login = defineComponent({
       }
     }
 
+    function onLocaleChange(event: Event): void {
+      const value = (event.target as HTMLSelectElement).value
+      const next = resolveALEFLocale(value)
+      alef.setLocale(next)
+      emit('localeChange', next)
+    }
+
+    function renderLocaleSwitcher() {
+      if (!props.showLocaleSwitcher || props.locale !== undefined) return null
+      return h('label', { class: 'alef-login__locale', for: localeId }, [
+        h('span', { class: 'alef-login__locale-label' }, messages.value.language),
+        h('select', {
+          id: localeId,
+          class: 'alef-login__locale-select',
+          value: locale.value,
+          'aria-label': messages.value.language,
+          onChange: onLocaleChange,
+        }, ALEF_LOCALES.map((code) => h('option', {
+          value: code,
+          selected: code === locale.value,
+        }, ALEF_LOCALE_NATIVE_NAMES[code]))),
+      ])
+    }
+
+    function renderError() {
+      return alef.error.value === null ? null : h('p', {
+        id: errorId,
+        class: 'alef-login__error',
+        role: 'alert',
+      }, alef.error.value.message)
+    }
+
     function renderSignedIn() {
       const profile = alef.user.value
       const avatarSource = typeof profile?.picture === 'string' && profile.picture !== '' ? profile.picture : null
-      return h('div', { class: ['alef-login', `alef-login--${props.theme}`] }, [
+      return h('div', {
+        class: ['alef-login', `alef-login--${props.theme}`],
+        lang: locale.value,
+        dir: dir.value,
+      }, [
         h('div', {
           class: 'alef-login__profile',
           role: 'group',
-          'aria-label': 'ALEF ID profile',
+          'aria-label': messages.value.profile,
           'data-alef-signed-in': 'true',
         }, [
           h('span', { class: 'alef-login__identity' }, [
@@ -131,7 +191,7 @@ export const Login = defineComponent({
                 h('strong', { class: 'alef-login__name' }, name.value),
                 h('span', { class: 'alef-login__badge' }, [h(BrandMark), ' ALEF ID']),
               ]),
-              h('span', { class: 'alef-login__meta' }, secondary.value === null ? 'Signed in with ALEF ID' : `${secondary.value} · Signed in with ALEF ID`),
+              h('span', { class: 'alef-login__meta' }, secondary.value === null ? messages.value.signedIn : `${secondary.value} · ${messages.value.signedIn}`),
             ]),
           ]),
           h('span', { class: 'alef-login__actions' }, [
@@ -139,29 +199,30 @@ export const Login = defineComponent({
               type: 'button',
               class: 'alef-login__continue',
               onClick: () => emit('continue', profile),
-            }, props.continueLabel ?? `Continue as ${name.value}`),
+            }, props.continueLabel ?? formatALEFMessage(messages.value.continueAs, { name: name.value })),
             props.showLogout
               ? h('button', {
                   type: 'button',
                   class: 'alef-login__logout',
                   disabled: loggingOut.value,
                   onClick: () => { void onLogout() },
-                }, 'Sign out')
+                }, messages.value.signOut)
               : null,
           ]),
         ]),
-        alef.error.value === null ? null : h('p', {
-          id: errorId,
-          class: 'alef-login__error',
-          role: 'alert',
-        }, alef.error.value.message),
+        renderLocaleSwitcher(),
+        renderError(),
       ])
     }
 
     return () => {
       if (alef.isAuthenticated.value) return renderSignedIn()
 
-      return h('div', { class: ['alef-login', `alef-login--${props.theme}`] }, [
+      return h('div', {
+        class: ['alef-login', `alef-login--${props.theme}`],
+        lang: locale.value,
+        dir: dir.value,
+      }, [
         h('button', {
           ...attrs,
           type: 'button',
@@ -172,13 +233,12 @@ export const Login = defineComponent({
           onClick,
         }, [
           h(BrandMark),
-          h('span', { class: 'alef-login__label' }, busy.value ? props.loadingLabel : props.label),
+          h('span', { class: 'alef-login__label' }, busy.value
+            ? (props.loadingLabel ?? messages.value.redirecting)
+            : (props.label ?? messages.value.continueWith)),
         ]),
-        alef.error.value === null ? null : h('p', {
-          id: errorId,
-          class: 'alef-login__error',
-          role: 'alert',
-        }, alef.error.value.message),
+        renderLocaleSwitcher(),
+        renderError(),
       ])
     }
   },

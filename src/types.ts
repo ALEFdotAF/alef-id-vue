@@ -8,6 +8,7 @@ import type {
   TokenSet,
 } from '@alefdotaf/id-js'
 import type { Ref, ShallowRef } from 'vue'
+import type { ALEFLocale, ALEFTextDirection } from './locale.js'
 
 export type ALEFPublicClientOptions = PublicAlefIdConfig
 
@@ -21,12 +22,16 @@ export interface ALEFClient {
   clearTokens(): Promise<void>
 }
 
-export interface ALEFClientOptions {
+export interface ALEFLocaleOptions {
+  locale?: string
+}
+
+export interface ALEFClientOptions extends ALEFLocaleOptions {
   client: ALEFClient
   autoFetchProfile?: boolean
 }
 
-export type ALEFOptions = ALEFPublicClientOptions | ALEFClientOptions
+export type ALEFOptions = (ALEFPublicClientOptions & ALEFLocaleOptions) | ALEFClientOptions
 
 export interface ALEFContext {
   readonly client: ALEFClient
@@ -35,12 +40,15 @@ export interface ALEFContext {
   readonly isLoading: Readonly<Ref<boolean>>
   readonly isInitialized: Readonly<Ref<boolean>>
   readonly error: Readonly<ShallowRef<Error | null>>
+  readonly locale: Readonly<Ref<ALEFLocale>>
+  readonly dir: Readonly<Ref<ALEFTextDirection>>
   initialize(): Promise<void>
   login(options?: LoginOptions): Promise<void>
   handleCallback(callbackUrl?: string | URL, options?: RequestOptions): Promise<CallbackResult>
   fetchProfile(options?: RequestOptions): Promise<AlefProfile>
   refresh(options?: RequestOptions): Promise<TokenSet>
   logout(options?: LogoutOptions): Promise<void>
+  setLocale(locale: string): void
 }
 
 export interface ALEFRouteLocation {

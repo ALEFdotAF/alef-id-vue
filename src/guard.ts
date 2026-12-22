@@ -1,3 +1,4 @@
+import { isSafeApplicationPath } from './paths.js'
 import type {
   ALEFContext,
   ALEFLoginRedirect,
@@ -14,7 +15,7 @@ interface ResolvedGuardOptions {
 function resolveOptions(options: ALEFRouteGuardOptions): ResolvedGuardOptions {
   const loginPath = options.loginPath ?? '/login'
   const redirectQuery = options.redirectQuery ?? 'redirect'
-  if (!/^\/(?!\/)/.test(loginPath)) {
+  if (!isSafeApplicationPath(loginPath)) {
     throw new TypeError('loginPath must be an absolute application path.')
   }
   if (redirectQuery.trim() === '') throw new TypeError('redirectQuery must not be empty.')
@@ -26,7 +27,7 @@ export function getALEFLoginRedirect(
   options: ALEFRouteGuardOptions = {},
 ): ALEFLoginRedirect {
   const resolved = resolveOptions(options)
-  if (!/^\/(?!\/)/.test(to.fullPath)) {
+  if (!isSafeApplicationPath(to.fullPath, { allowQueryAndHash: true })) {
     throw new TypeError('The protected route fullPath must be an absolute application path.')
   }
   return {

@@ -11,6 +11,7 @@ describe('public TypeScript API', () => {
     expectTypeOf(alef).toMatchTypeOf<ALEFContext>()
     expectTypeOf(alef.user).toEqualTypeOf<Readonly<ShallowRef<AlefProfile | null>>>()
     expectTypeOf(alef.isAuthenticated).toEqualTypeOf<Readonly<Ref<boolean>>>()
+    expectTypeOf(alef.locale.value).toEqualTypeOf<'en' | 'ps' | 'da' | 'ru' | 'zh-CN'>()
     expectTypeOf(Login).not.toBeAny()
   })
 

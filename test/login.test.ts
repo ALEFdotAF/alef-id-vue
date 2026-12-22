@@ -45,6 +45,7 @@ describe('Login', () => {
     expect(wrapper.text()).toContain('Opening ALEF ID')
     resolveLogin?.()
     await click
+    await flushPromises()
     expect(wrapper.get('button').attributes('aria-busy')).toBe('false')
   })
 
@@ -117,5 +118,28 @@ describe('Login', () => {
     expect(wrapper.get('button.alef-login__continue').text()).toBe('Enter dashboard')
     expect(wrapper.get('.alef-login__avatar').element.tagName).toBe('IMG')
     expect(wrapper.classes()).toContain('alef-login--dark')
+  })
+
+  it('rejects an unsafe returnTo value before starting login', async () => {
+    const client = createClient()
+    const wrapper = mount(Login, {
+      props: { returnTo: '//outside.example.com' },
+      global: { plugins: [createALEF({ client })] },
+    })
+    await flushPromises()
+    await wrapper.get('button.alef-login__button').trigger('click')
+    expect(client.login).not.toHaveBeenCalled()
+    expect(wrapper.emitted('error')?.[0]?.[0]).toBeInstanceOf(TypeError)
+  })
+
+  it('renders profile names as text rather than HTML', async () => {
+    const client = createClient({
+      getTokens: vi.fn().mockResolvedValue(tokens),
+      getUserInfo: vi.fn().mockResolvedValue({ ...profile, name: '<img src=x onerror=alert(1)>' }),
+    })
+    const wrapper = mount(Login, { global: { plugins: [createALEF({ client })] } })
+    await flushPromises()
+    expect(wrapper.get('.alef-login__name').text()).toBe('<img src=x onerror=alert(1)>')
+    expect(wrapper.find('img[src="x"]').exists()).toBe(false)
   })
 })

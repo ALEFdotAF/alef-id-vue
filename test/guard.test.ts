@@ -41,9 +41,27 @@ describe('route protection', () => {
     })
   })
 
-  it.each(['', 'orders', '//outside.example.com'])('rejects unsafe login path %s', (loginPath) => {
+  it.each([
+    '',
+    'orders',
+    '//outside.example.com',
+    '/\\outside.example.com',
+    '/%2f%2foutside.example.com',
+    '/login?next=https://outside.example.com',
+    '/login#outside',
+  ])('rejects unsafe login path %s', (loginPath) => {
     expect(() => createALEFRouteGuard(createALEF({ client: createClient() }), { loginPath }))
       .toThrow('loginPath must be an absolute application path')
+  })
+
+  it.each([
+    '//outside.example.com/phish',
+    '/\\outside.example.com',
+    '/%2f%2foutside.example.com',
+    '/orders\u0000',
+  ])('rejects unsafe protected path %s', (fullPath) => {
+    expect(() => getALEFLoginRedirect({ fullPath }))
+      .toThrow('The protected route fullPath must be an absolute application path')
   })
 
   it('rejects an empty redirect query name', () => {

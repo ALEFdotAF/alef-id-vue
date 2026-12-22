@@ -20,6 +20,7 @@
 
 - [Installation](#installation)
 - [Application setup](#application-setup)
+- [Language](#language)
 - [Login component](#login-component)
 - [Signed-in profile state](#signed-in-profile-state)
 - [Callback and reactive state](#callback-and-reactive-state)
@@ -89,6 +90,29 @@ const client = new AlefIdClient({
 const alef = createALEF({ client, autoFetchProfile: false })
 ```
 
+## Language
+
+The `Login` component supports the same five languages as the ALEF frontend: English (`en`), Pashto (`ps`), Dari (`da`), Russian (`ru`), and Simplified Chinese (`zh-CN`). Pashto and Dari render right-to-left.
+
+If the host page `lang` is one of those five, the component uses that language. Regional tags such as `ps-AF` and `zh-Hans` map to the matching supported language. Any other host language falls back to English.
+
+The integrating application can set a language explicitly:
+
+```ts
+const alef = createALEF({
+  issuer: 'https://id.api.alef.af',
+  clientId: 'your-public-client-id',
+  redirectUri: 'https://alef.af/oauth/callback',
+  locale: 'ps',
+})
+```
+
+```vue
+<Login locale="da" />
+```
+
+Users can also choose a language from the control on `Login`. Call `alef.setLocale('ru')` to change it from application code. Hide the control with `show-locale-switcher="false"` when the host site already provides a language picker. An explicit `locale` prop on `Login` overrides the plugin language for that component and hides the switcher.
+
 ## Login component
 
 ```vue
@@ -122,6 +146,8 @@ Props:
 | `loginHint` | `string` | none |
 | `prompt` | `'none' \| 'login' \| 'consent' \| 'select_account'` | none |
 | `disabled` | `boolean` | `false` |
+| `locale` | `'en' \| 'ps' \| 'da' \| 'ru' \| 'zh-CN'` | plugin / host language |
+| `showLocaleSwitcher` | `boolean` | `true` |
 
 The browser navigates to ALEF ID after discovery and PKCE transaction creation. A resolved `login()` call does not mean the user has authenticated; only a successfully validated callback establishes local authentication.
 
@@ -154,6 +180,7 @@ Additional props and events:
 | `continue` | `AlefProfile \| null` | The signed-in user chose **Continue as {name}**. |
 | `logout` | — | Logout completed. |
 | `error` | `Error` | Login or logout failed. |
+| `localeChange` | `ALEFLocale` | The user chose a language from the `Login` control. |
 
 The updated stylesheet includes the new brand tokens, profile card, avatar, continue/logout buttons, dark theme, gold focus ring and reduced-motion handling.
 
@@ -167,6 +194,7 @@ import { useALEF } from '@alefdotaf/vue-id'
 const { handleCallback, user, isAuthenticated, isLoading, error } = useALEF()
 
 const result = await handleCallback()
+// handleCallback() removes code, state, and error parameters from the current browser URL.
 // Allowlist application destinations. Never navigate to an arbitrary returnTo value.
 if (result.returnTo === '/dashboard') {
   // router.replace('/dashboard')
@@ -191,6 +219,9 @@ Available state and operations from `useALEF()` or the object returned by `creat
 | `fetchProfile(options?)` | Fetches and replaces `user`, then marks the session authenticated. |
 | `refresh(options?)` | Performs explicit core token refresh without exposing tokens in reactive state. |
 | `logout(options?)` | Revokes when possible and always clears local Vue user/session state. |
+| `locale` | Readonly supported UI language. |
+| `dir` | Readonly `ltr` or `rtl` for the current language. |
+| `setLocale(locale)` | Sets an explicit UI language. Unsupported values fall back to English. |
 
 Request options support `AbortSignal`. Operation errors reject the returned promise and update `error`. Non-`Error` rejection values are replaced with a generic error message so arbitrary provider payloads are not copied into the UI.
 
@@ -211,7 +242,7 @@ router.beforeEach(async (to) => {
 })
 ```
 
-Anonymous users receive `{ path: '/login', query: { redirect: to.fullPath } }`. Authenticated users receive `true`. Initialization failures reject instead of allowing the protected route. Customize the redirect with `{ loginPath: '/sign-in', redirectQuery: 'returnTo' }`. Only absolute application paths beginning with one `/` are accepted.
+Anonymous users receive `{ path: '/login', query: { redirect: to.fullPath } }`. Authenticated users receive `true`. Initialization failures reject instead of allowing the protected route. Customize the redirect with `{ loginPath: '/sign-in', redirectQuery: 'returnTo' }`. Only absolute application paths beginning with one `/` are accepted. Paths that use a second slash, a backslash, encoded protocol-relative values, or control characters are rejected.
 
 For custom guard logic, `getALEFLoginRedirect(to, options?)` returns the same redirect object. A navigation guard is only a UI control; APIs and backend resources must independently authorize every request.
 
@@ -230,7 +261,8 @@ Local Vue state is cleared even if remote revocation fails; the rejection remain
 - Only `PublicAlefIdConfig` is accepted for direct configuration. Never put a confidential client secret in Vue source or environment variables exposed by a bundler.
 - Tokens stay in the core client's `MemoryTokenStore` by default. They are not added to Vue state and disappear on browser reload.
 - OAuth transactions use browser `sessionStorage`; tokens are not written to local storage, session storage, cookies, or IndexedDB by this package.
-- Allowlist `returnTo` values before navigating. Do not treat them as authorization decisions.
+- Allowlist `returnTo` values before navigating. Do not treat them as authorization decisions. `Login` accepts only absolute application paths for `returnTo`.
+- `handleCallback()` strips authorization `code`, `state`, and error parameters from the current browser URL after the callback is processed.
 - Do not log tokens, authorization codes, client secrets, or untrusted callback data.
 - For SSR, create a separate plugin/client per request and provide browser navigation explicitly where needed. This release primarily targets browser public clients.
 

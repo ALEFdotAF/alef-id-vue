@@ -4,6 +4,16 @@ All notable changes to `@alefdotaf/vue-id` are documented here. This project fol
 
 ## Unreleased
 
+### Added
+
+- Login UI translations for English, Pashto, Dari, Russian, and Simplified Chinese, with host-language detection, explicit locale selection, and RTL layout for Pashto and Dari.
+
+### Fixed
+
+- Serialized session operations so initialize, callback, profile fetch, and logout cannot overwrite each other.
+- Rejected backslash, encoded protocol-relative, and control-character application paths in the route guard and `Login` `returnTo`.
+- Removed OAuth callback parameters from the browser URL after `handleCallback()`.
+
 ### Changed
 
 - Redesigned `Login` with the new ALEF logo mark, brand tokens, dark theme and signed-in profile card.

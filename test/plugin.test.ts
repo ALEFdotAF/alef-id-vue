@@ -160,4 +160,76 @@ describe('Vue plugin and useALEF', () => {
     expect(alef.client).toBeDefined()
     expect(alef.isAuthenticated.value).toBe(false)
   })
+
+  it('does not let a delayed initialize overwrite a completed callback', async () => {
+    let stored: typeof tokens | undefined
+    const client = createClient({
+      getTokens: vi.fn(async () => {
+        const snapshot = stored
+        await new Promise((resolve) => { setTimeout(resolve, 30) })
+        return snapshot
+      }),
+      handleCallback: vi.fn(async () => {
+        stored = tokens
+        return callbackResult
+      }),
+    })
+    const alef = createALEF({ client })
+    const initialization = alef.initialize()
+    await alef.handleCallback('https://app.example.com/callback?code=code&state=state')
+    await initialization
+    expect(alef.isAuthenticated.value).toBe(true)
+    expect(alef.user.value).toEqual(profile)
+  })
+
+  it('does not restore a session when logout finishes after an in-flight callback', async () => {
+    let stored: typeof tokens | undefined
+    const client = createClient({
+      getTokens: vi.fn(async () => stored),
+      handleCallback: vi.fn(async () => {
+        await new Promise((resolve) => { setTimeout(resolve, 30) })
+        stored = tokens
+        return callbackResult
+      }),
+      logout: vi.fn(async () => {
+        stored = undefined
+      }),
+    })
+    const alef = createALEF({ client, autoFetchProfile: false })
+    const callback = alef.handleCallback()
+    await alef.logout({ revoke: false })
+    await callback
+    expect(alef.isAuthenticated.value).toBe(false)
+    expect(alef.user.value).toBeNull()
+    expect(stored).toBeUndefined()
+  })
+
+  it('does not restore profile state when logout finishes after an in-flight profile fetch', async () => {
+    let resolveProfile: ((value: typeof profile) => void) | undefined
+    const client = createClient({
+      getTokens: vi.fn().mockResolvedValue(tokens),
+      getUserInfo: vi.fn(() => new Promise<typeof profile>((resolve) => {
+        resolveProfile = resolve
+      })),
+    })
+    const alef = createALEF({ client, autoFetchProfile: false })
+    await alef.initialize()
+    const pending = alef.fetchProfile()
+    await vi.waitFor(() => expect(resolveProfile).toBeTypeOf('function'))
+    const loggedOut = alef.logout({ revoke: false })
+    resolveProfile?.(profile)
+    await pending
+    await loggedOut
+    expect(alef.isAuthenticated.value).toBe(false)
+    expect(alef.user.value).toBeNull()
+  })
+
+  it('strips OAuth callback parameters from the browser URL after handling', async () => {
+    window.history.replaceState({}, '', '/oauth/callback?code=secret-code&state=secret-state&keep=1')
+    const { alef } = mountContext()
+    await alef.handleCallback()
+    expect(window.location.search).toBe('?keep=1')
+    expect(window.location.search).not.toContain('secret-code')
+    expect(window.location.search).not.toContain('secret-state')
+  })
 })
